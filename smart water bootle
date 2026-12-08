@@ -1,0 +1,74 @@
+
+#define TRIG 5
+#define ECHO 18
+#define BUZZER 19
+
+float bottleHeight = 20.0;
+float distance;
+float waterLevel;
+int percentage;
+
+void setup()
+{
+    Serial.begin(115200);
+
+    pinMode(TRIG, OUTPUT);
+    pinMode(ECHO, INPUT);
+    pinMode(BUZZER, OUTPUT);
+
+    Serial.println("SMART WATER BOTTLE");
+}
+
+void loop()
+{
+    // Send ultrasonic signal
+    digitalWrite(TRIG, LOW);
+    delayMicroseconds(2);
+
+    digitalWrite(TRIG, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(TRIG, LOW);
+
+    // Read echo signal
+    long duration = pulseIn(ECHO, HIGH, 30000);
+
+    if (duration == 0)
+    {
+        Serial.println("Sensor Error");
+        delay(1000);
+        return;
+    }
+
+    // Calculate distance
+    distance = duration * 0.0343 / 2;
+
+    // Calculate water level
+    waterLevel = bottleHeight - distance;
+
+    if (waterLevel < 0)
+        waterLevel = 0;
+
+    if (waterLevel > bottleHeight)
+        waterLevel = bottleHeight;
+
+    percentage = (waterLevel / bottleHeight) * 100;
+
+    // Display water level
+    Serial.print("Water Level: ");
+    Serial.print(percentage);
+    Serial.println("%");
+
+    // Low water alert
+    if (percentage < 20)
+    {
+        Serial.println("LOW WATER! REFILL BOTTLE");
+        digitalWrite(BUZZER, HIGH);
+    }
+    else
+    {
+        Serial.println("Water Level Normal");
+        digitalWrite(BUZZER, LOW);
+    }
+
+    delay(1000);
+}
